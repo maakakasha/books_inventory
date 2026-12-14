@@ -13,7 +13,7 @@ Follows strict inward dependency inversion with pure, framework-free single-meth
 - **`src/presentation/`** — NestJS REST controllers, thin cohesive NestJS Module Facade Services (`AuthService`, `CatalogService`, `CartService`, `OrdersService` — importing Application Use Cases only), `class-validator` request DTOs, `JwtAuthGuard`, `RolesGuard`, `UnitOfWorkMiddleware`, and `DomainError` -> `HttpException` mapping.
 - **`src/modules/`** — NestJS `@Module` composition root binding `abstract class` contracts to concrete Infrastructure implementations and wiring pure Domain Services & Application Use Cases via `useFactory`.
 
-See [ADR-0001](docs/adr/0001-pure-domain-use-case-orchestration-and-nestjs-facade.md) for architectural verdicts on pure/performant domain models, documented Application-layer consistency checks, single-method Use Cases, and NestJS module facades.
+See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for a full layer-by-layer breakdown (including portability notes for Supabase Edge Functions / Deno) and [ADR-0001](docs/adr/0001-pure-domain-use-case-orchestration-and-nestjs-facade.md) for the core architectural verdicts.
 
 ## Getting Started
 
