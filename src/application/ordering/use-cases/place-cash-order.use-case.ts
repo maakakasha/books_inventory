@@ -12,11 +12,14 @@ import {
   PaymentMethod,
   ShippingAddress,
 } from '../../../domain/ordering';
-import { DomainEventPublisher, UnitOfWork } from '../../../shared/application';
+import { UnitOfWork } from '../../../shared/application';
 import { DateTimeProvider, IdGenerator, Result, UserId } from '../../../shared/kernel';
 import { OrderReadStore } from '../abstractions/order-read-store';
 import { OrderDto, PlaceOrderInput } from '../dtos/order.dtos';
 
+/**
+ * Functional Requirement — Cash-Only Orders: "Users can place orders using cash only (payment integration is not required at this stage)."
+ */
 export class PlaceCashOrderUseCase {
   public constructor(
     private readonly orderRepository: OrderRepository,
@@ -27,7 +30,6 @@ export class PlaceCashOrderUseCase {
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: DateTimeProvider,
     private readonly idGenerator: IdGenerator,
-    private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
   public async execute(input: PlaceOrderInput): Promise<Result<OrderDto>> {
@@ -57,7 +59,6 @@ export class PlaceCashOrderUseCase {
       paymentMethod: paymentMethodResult.value,
       shippingAddress: shippingAddressResult.value,
       nowUtc: this.clock.utcNow(),
-      eventId: this.idGenerator.generate(),
     });
 
     if (placementResult.isFailure) {
@@ -73,10 +74,6 @@ export class PlaceCashOrderUseCase {
     await this.cartRepository.save(clearedCart);
 
     await this.unitOfWork.saveChangesAsync();
-
-    const events = order.domainEvents;
-    order.clearDomainEvents();
-    await this.eventPublisher.publishAsync(events);
 
     const createdDto = await this.orderReadStore.findById(order.id.value);
     if (!createdDto) {

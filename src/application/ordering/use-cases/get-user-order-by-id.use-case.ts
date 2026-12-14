@@ -7,6 +7,9 @@ import { Result, UserId } from '../../../shared/kernel';
 import { OrderReadStore } from '../abstractions/order-read-store';
 import { OrderDto } from '../dtos/order.dtos';
 
+/**
+ * Functional Requirement — Order History: "Users can view their past order history."
+ */
 export class GetUserOrderByIdUseCase {
   public constructor(private readonly orderReadStore: OrderReadStore) {}
 

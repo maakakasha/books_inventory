@@ -33,7 +33,6 @@ describe('OrderStatusTransitionDomainService (Domain)', () => {
       isbn: null,
       description: '',
       nowUtc,
-      eventId: `evt-book-${id}`,
     }).value;
   }
 
@@ -54,7 +53,6 @@ describe('OrderStatusTransitionDomainService (Domain)', () => {
       paymentMethod: PaymentMethod.CASH,
       shippingAddress: ShippingAddress.create('123 Library Way').value,
       nowUtc,
-      eventId: 'evt-place-1',
     }).value;
   }
 
@@ -67,7 +65,6 @@ describe('OrderStatusTransitionDomainService (Domain)', () => {
       nextStatus: OrderStatus.CONFIRMED,
       catalogBooks: [book],
       nowUtc,
-      eventId: 'evt-status-1',
     });
 
     expect(result.isSuccess).toBe(true);
@@ -88,7 +85,6 @@ describe('OrderStatusTransitionDomainService (Domain)', () => {
       nextStatus: OrderStatus.CANCELLED,
       catalogBooks: [book1],
       nowUtc,
-      eventId: 'evt-cancel-1',
     });
 
     expect(result.isSuccess).toBe(true);
@@ -100,15 +96,14 @@ describe('OrderStatusTransitionDomainService (Domain)', () => {
   it('rejects invalid transition DELIVERED -> CANCELLED without mutating stock', () => {
     const book = makeBook('b1', 5);
     const order = makeOrder([{ bookId: 'b1', quantity: 2 }]);
-    order.transitionStatus(OrderStatus.CONFIRMED, nowUtc, 'evt-1');
-    order.transitionStatus(OrderStatus.DELIVERED, nowUtc, 'evt-2');
+    order.transitionStatus(OrderStatus.CONFIRMED, nowUtc);
+    order.transitionStatus(OrderStatus.DELIVERED, nowUtc);
 
     const result = service.transition({
       order,
       nextStatus: OrderStatus.CANCELLED,
       catalogBooks: [book],
       nowUtc,
-      eventId: 'evt-3',
     });
 
     expect(result.isFailure).toBe(true);

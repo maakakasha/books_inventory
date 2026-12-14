@@ -60,7 +60,6 @@ export class SqliteSeederService implements OnApplicationBootstrap {
       passwordHash: await this.passwordHasher.hash(adminPassword),
       role: UserRole.ADMIN,
       nowUtc,
-      eventId: this.idGenerator.generate(),
     }).value;
 
     const customer = User.register({
@@ -70,7 +69,6 @@ export class SqliteSeederService implements OnApplicationBootstrap {
       passwordHash: await this.passwordHasher.hash(customerPassword),
       role: UserRole.CUSTOMER,
       nowUtc,
-      eventId: this.idGenerator.generate(),
     }).value;
 
     await this.userRepository.save(admin);
@@ -157,7 +155,6 @@ export class SqliteSeederService implements OnApplicationBootstrap {
         isbn: Isbn.create(seed.isbn).value,
         description: seed.description,
         nowUtc,
-        eventId: this.idGenerator.generate(),
       }).value;
 
       await this.bookRepository.save(book);

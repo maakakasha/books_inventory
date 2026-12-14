@@ -21,6 +21,21 @@ export class BrowseBooksQueryDto {
   public category?: string;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  public page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  public limit?: number;
+}
+
+export class SearchBooksQueryDto {
+  @IsOptional()
   @IsString()
   public search?: string;
 

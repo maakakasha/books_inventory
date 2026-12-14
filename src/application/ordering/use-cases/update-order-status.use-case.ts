@@ -10,11 +10,15 @@ import {
   OrderStatus,
   OrderStatusTransitionDomainService,
 } from '../../../domain/ordering';
-import { DomainEventPublisher, UnitOfWork } from '../../../shared/application';
-import { DateTimeProvider, IdGenerator, Result } from '../../../shared/kernel';
+import { UnitOfWork } from '../../../shared/application';
+import { DateTimeProvider, Result } from '../../../shared/kernel';
 import { OrderReadStore } from '../abstractions/order-read-store';
 import { OrderDto, UpdateOrderStatusInput } from '../dtos/order.dtos';
 
+/**
+ * Functional Requirement — Admin Order Management: "The admin can view all orders across all users."
+ * (Context-local fulfillment lifecycle transition for managing existing orders.)
+ */
 export class UpdateOrderStatusUseCase {
   public constructor(
     private readonly orderRepository: OrderRepository,
@@ -23,8 +27,6 @@ export class UpdateOrderStatusUseCase {
     private readonly orderStatusTransitionDomainService: OrderStatusTransitionDomainService,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: DateTimeProvider,
-    private readonly idGenerator: IdGenerator,
-    private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
   public async execute(input: UpdateOrderStatusInput): Promise<Result<OrderDto>> {
@@ -52,7 +54,6 @@ export class UpdateOrderStatusUseCase {
       nextStatus: statusResult.value,
       catalogBooks,
       nowUtc: this.clock.utcNow(),
-      eventId: this.idGenerator.generate(),
     });
 
     if (transitionResult.isFailure) {
@@ -66,10 +67,6 @@ export class UpdateOrderStatusUseCase {
     }
     await this.orderRepository.save(updatedOrder);
     await this.unitOfWork.saveChangesAsync();
-
-    const events = updatedOrder.domainEvents;
-    updatedOrder.clearDomainEvents();
-    await this.eventPublisher.publishAsync(events);
 
     const updatedDto = await this.orderReadStore.findById(updatedOrder.id.value);
     if (!updatedDto) {

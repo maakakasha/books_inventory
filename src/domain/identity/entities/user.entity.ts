@@ -3,7 +3,6 @@
  */
 
 import { Entity, Result, UserId } from '../../../shared/kernel';
-import { UserRegisteredDomainEvent } from '../events/user-registered.domain-event';
 import { Email } from '../value-objects/email.value-object';
 import { FullName } from '../value-objects/full-name.value-object';
 import { UserRole } from '../value-objects/user-role.value-object';
@@ -63,7 +62,6 @@ export class User extends Entity<UserId> {
     passwordHash: string;
     role: UserRole;
     nowUtc: Date;
-    eventId: string;
   }): Result<User> {
     const user = new User({
       id: params.id,
@@ -73,16 +71,6 @@ export class User extends Entity<UserId> {
       role: params.role,
       createdAtUtc: params.nowUtc,
     });
-
-    user.raiseDomainEvent(
-      new UserRegisteredDomainEvent(
-        params.eventId,
-        params.nowUtc,
-        user.id.value,
-        user.email.value,
-        user.role.value,
-      ),
-    );
 
     return Result.ok(user);
   }

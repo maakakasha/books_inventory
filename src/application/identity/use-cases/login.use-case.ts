@@ -9,6 +9,9 @@ import { TokenService } from '../abstractions/token-service';
 import { AuthResponseDto, LoginInput } from '../dtos/auth.dtos';
 import { toUserProfileDto } from '../mappers/user-profile.mapper';
 
+/**
+ * Supporting Subdomain (Identity): Authenticate a user and issue an access token.
+ */
 export class LoginUseCase {
   public constructor(
     private readonly userRepository: UserRepository,

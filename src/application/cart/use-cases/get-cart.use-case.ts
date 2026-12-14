@@ -6,6 +6,9 @@ import { Result, UserId } from '../../../shared/kernel';
 import { CartReadStore } from '../abstractions/cart-read-store';
 import { ShoppingCartDto } from '../dtos/cart.dtos';
 
+/**
+ * Functional Requirement — Shopping Cart: "Users can add books to a shopping cart."
+ */
 export class GetCartUseCase {
   public constructor(private readonly cartReadStore: CartReadStore) {}
 

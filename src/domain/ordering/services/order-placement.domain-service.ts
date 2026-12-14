@@ -19,7 +19,6 @@ export interface PlaceOrderFromCartParams {
   readonly paymentMethod: PaymentMethod;
   readonly shippingAddress: ShippingAddress;
   readonly nowUtc: Date;
-  readonly eventId: string;
 }
 
 export interface PlaceOrderFromCartOutcome {
@@ -85,7 +84,6 @@ export class OrderPlacementDomainService {
       paymentMethod: params.paymentMethod,
       shippingAddress: params.shippingAddress,
       nowUtc: params.nowUtc,
-      eventId: params.eventId,
     });
 
     if (orderResult.isFailure) {

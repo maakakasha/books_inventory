@@ -25,8 +25,13 @@ export interface UpdateBookInput {
   readonly description?: string;
 }
 
-export interface BrowseBooksQueryInput {
+export interface BrowseBooksByCategoryInput {
   readonly category?: string;
+  readonly page?: number;
+  readonly limit?: number;
+}
+
+export interface SearchBooksInput {
   readonly search?: string;
   readonly title?: string;
   readonly author?: string;

@@ -32,7 +32,6 @@ describe('OrderPlacementDomainService (Domain)', () => {
       isbn: null,
       description: '',
       nowUtc,
-      eventId: `evt-${id}`,
     }).value;
   }
 
@@ -61,7 +60,6 @@ describe('OrderPlacementDomainService (Domain)', () => {
       paymentMethod: PaymentMethod.CASH,
       shippingAddress: ShippingAddress.create('123 Book Lane, Library City').value,
       nowUtc,
-      eventId: 'evt-order-1',
     });
 
     expect(outcome.isSuccess).toBe(true);
@@ -95,7 +93,6 @@ describe('OrderPlacementDomainService (Domain)', () => {
       paymentMethod: PaymentMethod.CASH,
       shippingAddress: ShippingAddress.create('123 Book Lane, Library City').value,
       nowUtc,
-      eventId: 'evt-order-2',
     });
 
     expect(outcome.isFailure).toBe(true);

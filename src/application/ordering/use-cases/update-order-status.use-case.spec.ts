@@ -19,8 +19,8 @@ import {
   PaymentMethod,
   ShippingAddress,
 } from '../../../domain/ordering';
-import { DomainEventPublisher, UnitOfWork } from '../../../shared/application';
-import { BookId, DateTimeProvider, IdGenerator, Money, UserId } from '../../../shared/kernel';
+import { UnitOfWork } from '../../../shared/application';
+import { BookId, DateTimeProvider, Money, UserId } from '../../../shared/kernel';
 import { OrderReadStore } from '../abstractions/order-read-store';
 import { OrderDto } from '../dtos/order.dtos';
 import { UpdateOrderStatusUseCase } from './update-order-status.use-case';
@@ -44,9 +44,7 @@ describe('UpdateOrderStatusUseCase (Application)', () => {
       paymentMethod: PaymentMethod.CASH,
       shippingAddress: ShippingAddress.create('123 Book Street').value,
       nowUtc,
-      eventId: 'evt-place',
     }).value;
-    order.clearDomainEvents();
 
     const book = Book.create({
       id: BookId.fromTrusted('book-1'),
@@ -58,7 +56,6 @@ describe('UpdateOrderStatusUseCase (Application)', () => {
       isbn: null,
       description: '',
       nowUtc,
-      eventId: 'evt-book',
     }).value;
 
     const orderRepository: jest.Mocked<OrderRepository> = {
@@ -99,10 +96,6 @@ describe('UpdateOrderStatusUseCase (Application)', () => {
     };
 
     const clock: DateTimeProvider = { utcNow: () => nowUtc };
-    const idGenerator: IdGenerator = { generate: () => 'evt-status' };
-    const eventPublisher: jest.Mocked<DomainEventPublisher> = {
-      publishAsync: jest.fn().mockResolvedValue(undefined),
-    };
 
     const useCase = new UpdateOrderStatusUseCase(
       orderRepository,
@@ -111,8 +104,6 @@ describe('UpdateOrderStatusUseCase (Application)', () => {
       new OrderStatusTransitionDomainService(),
       unitOfWork,
       clock,
-      idGenerator,
-      eventPublisher,
     );
 
     return { useCase, order, book, orderRepository, bookRepository, unitOfWork };

@@ -10,13 +10,16 @@ import {
   UserRepository,
   UserRole,
 } from '../../../domain/identity';
-import { DomainEventPublisher, UnitOfWork } from '../../../shared/application';
+import { UnitOfWork } from '../../../shared/application';
 import { DateTimeProvider, IdGenerator, Result, UserId } from '../../../shared/kernel';
 import { PasswordHasher } from '../abstractions/password-hasher';
 import { TokenService } from '../abstractions/token-service';
 import { AuthResponseDto, RegisterUserInput } from '../dtos/auth.dtos';
 import { toUserProfileDto } from '../mappers/user-profile.mapper';
 
+/**
+ * Supporting Subdomain (Identity): Register a new customer account.
+ */
 export class RegisterCustomerUseCase {
   public constructor(
     private readonly userRepository: UserRepository,
@@ -25,7 +28,6 @@ export class RegisterCustomerUseCase {
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: DateTimeProvider,
     private readonly idGenerator: IdGenerator,
-    private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
   public async execute(input: RegisterUserInput): Promise<Result<AuthResponseDto>> {
@@ -61,7 +63,6 @@ export class RegisterCustomerUseCase {
       passwordHash,
       role: UserRole.CUSTOMER,
       nowUtc,
-      eventId: this.idGenerator.generate(),
     });
 
     if (userResult.isFailure) {
@@ -71,10 +72,6 @@ export class RegisterCustomerUseCase {
     const user = userResult.value;
     await this.userRepository.save(user);
     await this.unitOfWork.saveChangesAsync();
-
-    const events = user.domainEvents;
-    user.clearDomainEvents();
-    await this.eventPublisher.publishAsync(events);
 
     const accessToken = await this.tokenService.sign({
       sub: user.id.value,

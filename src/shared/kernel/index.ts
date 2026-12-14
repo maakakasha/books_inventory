@@ -5,7 +5,6 @@
 export { DomainError, DomainErrorType } from './domain-error';
 export { Result } from './result';
 export { Guard } from './guard';
-export { IDomainEvent } from './domain-event';
 export { ValueObject } from './value-object';
 export { TypedId } from './typed-id';
 export { Entity } from './entity';

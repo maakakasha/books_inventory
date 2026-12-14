@@ -10,10 +10,6 @@ export { OrderStatus, OrderStatusValue } from './value-objects/order-status.valu
 export { PaymentMethod, PaymentMethodValue } from './value-objects/payment-method.value-object';
 export { ShippingAddress } from './value-objects/shipping-address.value-object';
 export {
-  OrderPlacedDomainEvent,
-  OrderStatusChangedDomainEvent,
-} from './events/order.domain-events';
-export {
   OrderPlacementDomainService,
   PlaceOrderFromCartParams,
   PlaceOrderFromCartOutcome,

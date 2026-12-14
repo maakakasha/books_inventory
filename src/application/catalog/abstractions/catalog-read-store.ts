@@ -4,13 +4,15 @@
 
 import {
   BookDto,
-  BrowseBooksQueryInput,
+  BrowseBooksByCategoryInput,
   CategorySummaryDto,
   PaginatedBooksDto,
+  SearchBooksInput,
 } from '../dtos/catalog.dtos';
 
 export abstract class CatalogReadStore {
-  public abstract findBooks(query: BrowseBooksQueryInput): Promise<PaginatedBooksDto>;
+  public abstract browseByCategory(query: BrowseBooksByCategoryInput): Promise<PaginatedBooksDto>;
+  public abstract searchBooks(query: SearchBooksInput): Promise<PaginatedBooksDto>;
   public abstract findById(bookId: string): Promise<BookDto | null>;
   public abstract listCategories(): Promise<ReadonlyArray<CategorySummaryDto>>;
 }

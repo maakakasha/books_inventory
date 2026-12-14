@@ -7,6 +7,9 @@ import { Result } from '../../../shared/kernel';
 import { OrderReadStore } from '../abstractions/order-read-store';
 import { OrderDto } from '../dtos/order.dtos';
 
+/**
+ * Functional Requirement — Admin Order Management: "The admin can view all orders across all users."
+ */
 export class GetOrderByIdForAdminUseCase {
   public constructor(private readonly orderReadStore: OrderReadStore) {}
 

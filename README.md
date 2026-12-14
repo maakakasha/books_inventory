@@ -6,10 +6,10 @@ A Clean Architecture + tactical DDD NestJS backend using SQLite (`node:sqlite`) 
 
 Follows strict inward dependency inversion with pure, framework-free single-method Application Use Cases and cohesive NestJS Module Facades:
 
-- **`src/shared/`** — Pure Shared Kernel primitives (`Entity`, `ValueObject`, `TypedId`, `Result`, `DomainError`, `Money`, `Guard`, `DateTimeProvider`, `IdGenerator`) and cross-context Application abstractions (`UnitOfWork`, `DomainEventPublisher`). Zero external dependencies.
-- **`src/domain/`** — Pure, synchronous, framework-free DDD bounded contexts (`identity`, `catalog`, `cart`, `ordering`) with aggregates, value objects, domain error catalogues, domain events, `abstract class` repository contracts, and pure Domain Services (`OrderPlacementDomainService`, `OrderStatusTransitionDomainService`).
+- **`src/shared/`** — Pure Shared Kernel primitives (`Entity`, `ValueObject`, `TypedId`, `Result`, `DomainError`, `Money`, `Guard`, `DateTimeProvider`, `IdGenerator`) and cross-context Application abstraction (`UnitOfWork`). Zero external dependencies.
+- **`src/domain/`** — Pure, synchronous, framework-free DDD bounded contexts (`identity`, `catalog`, `cart`, `ordering`) with aggregates, value objects, domain error catalogues, `abstract class` repository contracts, and pure Domain Services (`OrderPlacementDomainService`, `OrderStatusTransitionDomainService`).
 - **`src/application/`** — Pure, framework-free single-method Application Use Cases (`execute(...)`), input/output DTOs, and `abstract class` read-store/port contracts (`CatalogReadStore`, `CartReadStore`, `OrderReadStore`, `PasswordHasher`, `TokenService`). Zero NestJS, HTTP, or database imports.
-- **`src/infrastructure/`** — SQLite persistence (`SqliteDatabaseService`, `SqliteUnitOfWork`, repositories, read stores, seeder) and concrete services (`ScryptPasswordHasher`, `JwtTokenService`, `SystemDateTimeProvider`, `UuidIdGenerator`, `LoggingDomainEventPublisher`).
+- **`src/infrastructure/`** — SQLite persistence (`SqliteDatabaseService`, `SqliteUnitOfWork`, repositories, read stores, seeder) and concrete services (`ScryptPasswordHasher`, `JwtTokenService`, `SystemDateTimeProvider`, `UuidIdGenerator`).
 - **`src/presentation/`** — NestJS REST controllers, thin cohesive NestJS Module Facade Services (`AuthService`, `CatalogService`, `CartService`, `OrdersService` — importing Application Use Cases only), `class-validator` request DTOs, `JwtAuthGuard`, `RolesGuard`, `UnitOfWorkMiddleware`, and `DomainError` -> `HttpException` mapping.
 - **`src/modules/`** — NestJS `@Module` composition root binding `abstract class` contracts to concrete Infrastructure implementations and wiring pure Domain Services & Application Use Cases via `useFactory`.
 
@@ -49,7 +49,8 @@ Server listens on `http://localhost:3000/api` by default.
 
 ### Catalog (Public)
 - `GET /api/books/categories` — List all categories with book counts
-- `GET /api/books` — Browse/search books (`?category=science-fiction`, `?search=term`, `?title=...`, `?author=...`, `?page=1&limit=20`)
+- `GET /api/books` — Browse books organized by category (`?category=science-fiction`, `?page=1&limit=20`)
+- `GET /api/books/search` — Search books by author or book title (`?search=term`, `?title=...`, `?author=...`, `?page=1&limit=20`)
 - `GET /api/books/:id` — Get details for a single book
 
 ### Shopping Cart (Authenticated)

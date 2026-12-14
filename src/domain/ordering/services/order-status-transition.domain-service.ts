@@ -12,7 +12,6 @@ export interface TransitionOrderStatusParams {
   readonly nextStatus: OrderStatus;
   readonly catalogBooks: ReadonlyArray<Book>;
   readonly nowUtc: Date;
-  readonly eventId: string;
 }
 
 export interface TransitionOrderStatusOutcome {
@@ -28,11 +27,7 @@ export class OrderStatusTransitionDomainService {
   public transition(
     params: TransitionOrderStatusParams,
   ): Result<TransitionOrderStatusOutcome> {
-    const transitionResult = params.order.transitionStatus(
-      params.nextStatus,
-      params.nowUtc,
-      params.eventId,
-    );
+    const transitionResult = params.order.transitionStatus(params.nextStatus, params.nowUtc);
     if (transitionResult.isFailure) {
       return Result.fail(transitionResult.error);
     }

@@ -97,9 +97,9 @@ describe('Bookstore E-Commerce Backend (E2E)', () => {
       duneBookId = res.body.items.find((b: { title: string }) => b.title === 'Dune').id;
     });
 
-    it('searches books by author or title', async () => {
+    it('searches books by author or title via dedicated search endpoint', async () => {
       const byAuthor = await request(app.getHttpServer())
-        .get('/api/books')
+        .get('/api/books/search')
         .query({ search: 'Austen' })
         .expect(200);
       expect(byAuthor.body.total).toBe(1);
@@ -107,8 +107,8 @@ describe('Bookstore E-Commerce Backend (E2E)', () => {
       prideBookId = byAuthor.body.items[0].id;
 
       const byTitle = await request(app.getHttpServer())
-        .get('/api/books')
-        .query({ search: 'Orient Express' })
+        .get('/api/books/search')
+        .query({ title: 'Orient Express' })
         .expect(200);
       expect(byTitle.body.total).toBe(1);
       expect(byTitle.body.items[0].author).toBe('Agatha Christie');

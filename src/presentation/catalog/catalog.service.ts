@@ -5,17 +5,19 @@
 import { Injectable } from '@nestjs/common';
 import {
   BookDto,
-  BrowseBooksQueryInput,
+  BrowseBooksByCategoryInput,
   CategorySummaryDto,
   CreateBookInput,
   PaginatedBooksDto,
+  SearchBooksInput,
   UpdateBookInput,
 } from '../../application/catalog/dtos/catalog.dtos';
-import { BrowseOrSearchBooksUseCase } from '../../application/catalog/use-cases/browse-or-search-books.use-case';
+import { BrowseBooksByCategoryUseCase } from '../../application/catalog/use-cases/browse-books-by-category.use-case';
 import { CreateBookUseCase } from '../../application/catalog/use-cases/create-book.use-case';
 import { DeleteBookUseCase } from '../../application/catalog/use-cases/delete-book.use-case';
 import { GetBookByIdUseCase } from '../../application/catalog/use-cases/get-book-by-id.use-case';
 import { ListCategoriesUseCase } from '../../application/catalog/use-cases/list-categories.use-case';
+import { SearchBooksUseCase } from '../../application/catalog/use-cases/search-books.use-case';
 import { UpdateBookUseCase } from '../../application/catalog/use-cases/update-book.use-case';
 import { Result } from '../../shared/kernel';
 
@@ -25,7 +27,8 @@ export class CatalogService {
     private readonly createBookUseCase: CreateBookUseCase,
     private readonly updateBookUseCase: UpdateBookUseCase,
     private readonly deleteBookUseCase: DeleteBookUseCase,
-    private readonly browseOrSearchBooksUseCase: BrowseOrSearchBooksUseCase,
+    private readonly browseBooksByCategoryUseCase: BrowseBooksByCategoryUseCase,
+    private readonly searchBooksUseCase: SearchBooksUseCase,
     private readonly listCategoriesUseCase: ListCategoriesUseCase,
     private readonly getBookByIdUseCase: GetBookByIdUseCase,
   ) {}
@@ -42,8 +45,14 @@ export class CatalogService {
     return this.deleteBookUseCase.execute(bookId);
   }
 
-  public browseOrSearchBooks(query: BrowseBooksQueryInput): Promise<Result<PaginatedBooksDto>> {
-    return this.browseOrSearchBooksUseCase.execute(query);
+  public browseBooksByCategory(
+    input: BrowseBooksByCategoryInput,
+  ): Promise<Result<PaginatedBooksDto>> {
+    return this.browseBooksByCategoryUseCase.execute(input);
+  }
+
+  public searchBooks(input: SearchBooksInput): Promise<Result<PaginatedBooksDto>> {
+    return this.searchBooksUseCase.execute(input);
   }
 
   public listCategories(): Promise<Result<ReadonlyArray<CategorySummaryDto>>> {

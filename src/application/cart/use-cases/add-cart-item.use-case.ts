@@ -14,6 +14,9 @@ import { BookId, DateTimeProvider, IdGenerator, Result, UserId } from '../../../
 import { CartReadStore } from '../abstractions/cart-read-store';
 import { AddCartItemInput, ShoppingCartDto } from '../dtos/cart.dtos';
 
+/**
+ * Functional Requirement — Shopping Cart: "Users can add books to a shopping cart."
+ */
 export class AddCartItemUseCase {
   public constructor(
     private readonly cartRepository: ShoppingCartRepository,

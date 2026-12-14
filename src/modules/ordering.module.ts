@@ -22,7 +22,7 @@ import { SqliteOrderRepository } from '../infrastructure/persistence/sqlite/repo
 import { AdminOrdersController } from '../presentation/ordering/admin-orders.controller';
 import { OrdersController } from '../presentation/ordering/orders.controller';
 import { OrdersService } from '../presentation/ordering/orders.service';
-import { DomainEventPublisher, UnitOfWork } from '../shared/application';
+import { UnitOfWork } from '../shared/application';
 import { DateTimeProvider, IdGenerator } from '../shared/kernel';
 import { CartModule } from './cart.module';
 import { CatalogModule } from './catalog.module';
@@ -53,7 +53,6 @@ import { CatalogModule } from './catalog.module';
         unitOfWork: UnitOfWork,
         clock: DateTimeProvider,
         idGenerator: IdGenerator,
-        eventPublisher: DomainEventPublisher,
       ) =>
         new PlaceCashOrderUseCase(
           orderRepository,
@@ -64,7 +63,6 @@ import { CatalogModule } from './catalog.module';
           unitOfWork,
           clock,
           idGenerator,
-          eventPublisher,
         ),
       inject: [
         OrderRepository,
@@ -75,7 +73,6 @@ import { CatalogModule } from './catalog.module';
         UnitOfWork,
         DateTimeProvider,
         IdGenerator,
-        DomainEventPublisher,
       ],
     },
     {
@@ -87,8 +84,6 @@ import { CatalogModule } from './catalog.module';
         orderStatusTransitionDomainService: OrderStatusTransitionDomainService,
         unitOfWork: UnitOfWork,
         clock: DateTimeProvider,
-        idGenerator: IdGenerator,
-        eventPublisher: DomainEventPublisher,
       ) =>
         new UpdateOrderStatusUseCase(
           orderRepository,
@@ -97,8 +92,6 @@ import { CatalogModule } from './catalog.module';
           orderStatusTransitionDomainService,
           unitOfWork,
           clock,
-          idGenerator,
-          eventPublisher,
         ),
       inject: [
         OrderRepository,
@@ -107,8 +100,6 @@ import { CatalogModule } from './catalog.module';
         OrderStatusTransitionDomainService,
         UnitOfWork,
         DateTimeProvider,
-        IdGenerator,
-        DomainEventPublisher,
       ],
     },
     {

@@ -9,9 +9,4 @@ export { AuthorName } from './value-objects/author-name.value-object';
 export { CategoryName } from './value-objects/category-name.value-object';
 export { Isbn } from './value-objects/isbn.value-object';
 export { StockQuantity } from './value-objects/stock-quantity.value-object';
-export {
-  BookCreatedDomainEvent,
-  BookUpdatedDomainEvent,
-  BookDeletedDomainEvent,
-} from './events/book.domain-events';
 export { BookRepository } from './repositories/book.repository';

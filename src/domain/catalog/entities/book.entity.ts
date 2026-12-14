@@ -4,11 +4,6 @@
 
 import { BookId, Entity, Money, Result } from '../../../shared/kernel';
 import { BookErrors } from '../errors/book.errors';
-import {
-  BookCreatedDomainEvent,
-  BookDeletedDomainEvent,
-  BookUpdatedDomainEvent,
-} from '../events/book.domain-events';
 import { AuthorName } from '../value-objects/author-name.value-object';
 import { BookTitle } from '../value-objects/book-title.value-object';
 import { CategoryName } from '../value-objects/category-name.value-object';
@@ -37,7 +32,6 @@ export interface UpdateBookParams {
   readonly isbn?: Isbn | null;
   readonly description?: string;
   readonly nowUtc: Date;
-  readonly eventId: string;
 }
 
 type UpdatableBookFields = Pick<
@@ -175,7 +169,6 @@ export class Book extends Entity<BookId> {
     isbn: Isbn | null;
     description: string;
     nowUtc: Date;
-    eventId: string;
   }): Result<Book> {
     if (params.price.amountCents <= 0) {
       return Result.fail(BookErrors.InvalidPrice);
@@ -198,16 +191,6 @@ export class Book extends Entity<BookId> {
       createdAtUtc: params.nowUtc,
       updatedAtUtc: params.nowUtc,
     });
-
-    book.raiseDomainEvent(
-      new BookCreatedDomainEvent(
-        params.eventId,
-        params.nowUtc,
-        book.id.value,
-        book.title.value,
-        book.category.value,
-      ),
-    );
 
     return Result.ok(book);
   }
@@ -260,10 +243,6 @@ export class Book extends Entity<BookId> {
 
     this._updatedAtUtc = params.nowUtc;
 
-    this.raiseDomainEvent(
-      new BookUpdatedDomainEvent(params.eventId, params.nowUtc, this.id.value, this._title.value),
-    );
-
     return Result.ok(undefined);
   }
 
@@ -287,10 +266,5 @@ export class Book extends Entity<BookId> {
     this._stock = restocked.value;
     this._updatedAtUtc = nowUtc;
     return Result.ok(undefined);
-  }
-
-  /** Functional Requirement — Admin Catalog Management: "An admin can add, update, or delete books." */
-  public markDeleted(nowUtc: Date, eventId: string): void {
-    this.raiseDomainEvent(new BookDeletedDomainEvent(eventId, nowUtc, this.id.value));
   }
 }

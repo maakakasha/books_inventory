@@ -17,7 +17,7 @@ import { JwtAuthGuard } from '../presentation/common/guards/jwt-auth.guard';
 import { RolesGuard } from '../presentation/common/guards/roles.guard';
 import { AuthController } from '../presentation/identity/auth.controller';
 import { AuthService } from '../presentation/identity/auth.service';
-import { DomainEventPublisher, UnitOfWork } from '../shared/application';
+import { UnitOfWork } from '../shared/application';
 import { DateTimeProvider, IdGenerator } from '../shared/kernel';
 
 @Global()
@@ -45,7 +45,6 @@ import { DateTimeProvider, IdGenerator } from '../shared/kernel';
         unitOfWork: UnitOfWork,
         clock: DateTimeProvider,
         idGenerator: IdGenerator,
-        eventPublisher: DomainEventPublisher,
       ) =>
         new RegisterCustomerUseCase(
           userRepository,
@@ -54,7 +53,6 @@ import { DateTimeProvider, IdGenerator } from '../shared/kernel';
           unitOfWork,
           clock,
           idGenerator,
-          eventPublisher,
         ),
       inject: [
         UserRepository,
@@ -63,7 +61,6 @@ import { DateTimeProvider, IdGenerator } from '../shared/kernel';
         UnitOfWork,
         DateTimeProvider,
         IdGenerator,
-        DomainEventPublisher,
       ],
     },
     {

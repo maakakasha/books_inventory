@@ -36,7 +36,7 @@ NestJS Controller
               └─► Pure Domain Services + Entities / VOs (100% sync, zero I/O)
 ```
 
-- **Domain Layer (`src/domain/`):** Entities, Value Objects, Domain Events, pure synchronous Domain Services, and repository contracts. Prefer `abstract class` repository contracts (or interfaces) so NestJS can use them directly as runtime DI tokens without extra `Symbol` registries. Zero NestJS or database imports.
+- **Domain Layer (`src/domain/`):** Entities, Value Objects, pure synchronous Domain Services, and repository contracts. Multi-aggregate invariants are coordinated explicitly via pure Domain Services inside a single atomic `UnitOfWork` transaction (rather than in-process or distributed domain events, avoiding crash-window data loss, hidden control flow, and broker overhead). Prefer `abstract class` repository contracts (or interfaces) so NestJS can use them directly as runtime DI tokens without extra `Symbol` registries. Zero NestJS or database imports.
 - **Application Layer (`src/application/`):** Single-method, framework-free Use Case classes (`execute(...)`) receiving repository contracts, `IUnitOfWork`, and Domain Services via constructor injection.
 - **Infrastructure Layer (`src/infrastructure/`):** Concrete repository implementations (`Sqlite*Repository extends *Repository`), `SqliteUnitOfWork`, read stores, and external adapters. Concrete persistence implementations **never** live in the Application layer.
 - **Presentation & Composition Root (`src/presentation/`, `src/modules/`):**
@@ -44,6 +44,10 @@ NestJS Controller
   - **The NestJS Module Service imports Application Use Cases only** — never Domain Services, repositories, or `IUnitOfWork`.
   - Avoid redundant 1-to-1 pass-through NestJS services that wrap only a single use case.
   - The **NestJS `@Module`** is the Composition Root and is the only NestJS layer that imports Domain Services and concrete Infrastructure repositories, wiring them together via `useClass` and `useFactory`.
+
+### 3. Single-Responsibility & Requirement-Traceable Use Cases
+- **One functional requirement / user goal per Use Case:** Every Application Use Case (both writes and reads) must be single-responsible and map to **at most one** functional requirement — never bundle two distinct functional requirements into a hybrid use case (for example, split `BrowseBooksByCategoryUseCase` and `SearchBooksUseCase` rather than combining them into `BrowseOrSearchBooksUseCase`).
+- **Verbatim functional-requirement header on every Use Case:** As an intentional, redundant traceability measure alongside Domain Entity method comments, place a JSDoc comment quoting the **exact verbatim functional requirement** (without paraphrasing) above every Application Use Case class, preserving bounded-context isolation (supporting-subdomain use cases describe their own context responsibility without citing downstream requirements).
 
 ## Consequences
 

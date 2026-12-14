@@ -4,10 +4,6 @@
 
 import { Entity, Money, Result, UserId } from '../../../shared/kernel';
 import { OrderErrors } from '../errors/order.errors';
-import {
-  OrderPlacedDomainEvent,
-  OrderStatusChangedDomainEvent,
-} from '../events/order.domain-events';
 import { OrderId } from '../value-objects/order-id.value-object';
 import { OrderItem } from '../value-objects/order-item.value-object';
 import { OrderStatus } from '../value-objects/order-status.value-object';
@@ -88,7 +84,6 @@ export class Order extends Entity<OrderId> {
     paymentMethod: PaymentMethod;
     shippingAddress: ShippingAddress;
     nowUtc: Date;
-    eventId: string;
   }): Result<Order> {
     if (params.items.length === 0) {
       return Result.fail(OrderErrors.EmptyItems);
@@ -115,18 +110,6 @@ export class Order extends Entity<OrderId> {
       updatedAtUtc: params.nowUtc,
     });
 
-    order.raiseDomainEvent(
-      new OrderPlacedDomainEvent(
-        params.eventId,
-        params.nowUtc,
-        order.id.value,
-        order.userId.value,
-        order.totalAmount.amountCents,
-        order.totalAmount.currency,
-        order.paymentMethod.value,
-      ),
-    );
-
     return Result.ok(order);
   }
 
@@ -137,26 +120,15 @@ export class Order extends Entity<OrderId> {
   // --- Business Behavior ---
 
   /** Supports — Admin Order Management: "The admin can view all orders across all users." */
-  public transitionStatus(nextStatus: OrderStatus, nowUtc: Date, eventId: string): Result<void> {
+  public transitionStatus(nextStatus: OrderStatus, nowUtc: Date): Result<void> {
     if (!this._status.canTransitionTo(nextStatus)) {
       return Result.fail(
         OrderErrors.InvalidStatusTransition(this._status.value, nextStatus.value),
       );
     }
 
-    const previous = this._status;
     this._status = nextStatus;
     this._updatedAtUtc = nowUtc;
-
-    this.raiseDomainEvent(
-      new OrderStatusChangedDomainEvent(
-        eventId,
-        nowUtc,
-        this.id.value,
-        previous.value,
-        nextStatus.value,
-      ),
-    );
 
     return Result.ok(undefined);
   }

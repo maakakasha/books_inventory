@@ -10,16 +10,25 @@ import {
 } from '../../application/catalog/dtos/catalog.dtos';
 import { unwrapResultOrThrow } from '../common/result-http.mapper';
 import { CatalogService } from './catalog.service';
-import { BrowseBooksQueryDto } from './dtos/book-request.dto';
+import { BrowseBooksQueryDto, SearchBooksQueryDto } from './dtos/book-request.dto';
 
 @Controller('books')
 export class BooksController {
   public constructor(private readonly catalogService: CatalogService) {}
 
   @Get()
-  public async browseOrSearch(@Query() query: BrowseBooksQueryDto): Promise<PaginatedBooksDto> {
-    const result = await this.catalogService.browseOrSearchBooks({
+  public async browseByCategory(@Query() query: BrowseBooksQueryDto): Promise<PaginatedBooksDto> {
+    const result = await this.catalogService.browseBooksByCategory({
       category: query.category,
+      page: query.page,
+      limit: query.limit,
+    });
+    return unwrapResultOrThrow(result);
+  }
+
+  @Get('search')
+  public async search(@Query() query: SearchBooksQueryDto): Promise<PaginatedBooksDto> {
+    const result = await this.catalogService.searchBooks({
       search: query.search,
       title: query.title,
       author: query.author,

@@ -11,18 +11,19 @@ import {
   Isbn,
   StockQuantity,
 } from '../../../domain/catalog';
-import { DomainEventPublisher, UnitOfWork } from '../../../shared/application';
-import { BookId, DateTimeProvider, IdGenerator, Money, Result } from '../../../shared/kernel';
+import { UnitOfWork } from '../../../shared/application';
+import { BookId, DateTimeProvider, Money, Result } from '../../../shared/kernel';
 import { BookDto, UpdateBookInput } from '../dtos/catalog.dtos';
 import { toBookDto } from '../mappers/book.mapper';
 
+/**
+ * Functional Requirement — Admin Catalog Management: "An admin can add, update, or delete books."
+ */
 export class UpdateBookUseCase {
   public constructor(
     private readonly bookRepository: BookRepository,
     private readonly unitOfWork: UnitOfWork,
     private readonly clock: DateTimeProvider,
-    private readonly idGenerator: IdGenerator,
-    private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
   public async execute(input: UpdateBookInput): Promise<Result<BookDto>> {
@@ -96,7 +97,6 @@ export class UpdateBookUseCase {
       isbn,
       description: input.description,
       nowUtc: this.clock.utcNow(),
-      eventId: this.idGenerator.generate(),
     });
 
     if (updateResult.isFailure) {
@@ -105,10 +105,6 @@ export class UpdateBookUseCase {
 
     await this.bookRepository.save(book);
     await this.unitOfWork.saveChangesAsync();
-
-    const events = book.domainEvents;
-    book.clearDomainEvents();
-    await this.eventPublisher.publishAsync(events);
 
     return Result.ok(toBookDto(book));
   }
